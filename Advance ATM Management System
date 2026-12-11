@@ -1,0 +1,199 @@
+
+import msvcrt
+
+# Function to hide PIN using *
+def hidden_input(prompt):
+    print(prompt, end='', flush=True)
+    pin = ''
+
+    while True:
+        char = msvcrt.getwch()
+
+        if char == '\r':
+            print()
+            break
+
+        elif char == '\x03':
+            raise KeyboardInterrupt
+
+        elif char == '\b':
+            if len(pin) > 0:
+                pin = pin[:-1]
+                print('\b \b', end='', flush=True)
+
+        elif char.isprintable() and len(pin) < 4:
+            pin += char
+            print('*', end='', flush=True)
+
+    return pin
+
+
+# Creating users, PINs and account balances
+users = ['user1', 'user2', 'user3']
+pins = ['1234', '2222', '3333']
+amounts = [1000, 2000, 3000]
+
+count = 0
+
+# Username verification
+while True:
+    user = input('\nENTER USER NAME: ').lower()
+
+    if user in users:
+        n = users.index(user)
+        break
+    else:
+        print('----------------')
+        print('INVALID USERNAME')
+        print('----------------')
+
+
+# PIN verification
+while count < 3:
+
+    print('------------------')
+    pin = hidden_input('PLEASE ENTER PIN: ')
+    print('------------------')
+
+    if pin.isdigit() and len(pin) == 4:
+
+        if pin == pins[n]:
+            break
+
+        else:
+            count += 1
+            print('INVALID PIN')
+
+    else:
+        count += 1
+        print('PIN MUST CONSIST OF 4 DIGITS')
+
+
+# Lock account after 3 unsuccessful attempts
+if count == 3:
+    print('-----------------------------------')
+    print('3 UNSUCCESSFUL PIN ATTEMPTS')
+    print('YOUR CARD HAS BEEN LOCKED!')
+    print('-----------------------------------')
+    raise SystemExit
+
+
+# Login successful
+print('-------------------------')
+print('LOGIN SUCCESSFUL, CONTINUE')
+print('-------------------------')
+
+print()
+print(users[n].capitalize(), 'WELCOME TO ATM')
+print('----------ATM SYSTEM-----------')
+
+
+# Function to enter a valid amount
+def get_amount(message):
+
+    while True:
+        try:
+            value = int(input(message))
+
+            if value <= 0:
+                print('AMOUNT MUST BE GREATER THAN ZERO')
+
+            else:
+                return value
+
+        except ValueError:
+            print('PLEASE ENTER A VALID NUMBER')
+
+
+# Main ATM menu
+while True:
+
+    print('\n---------------------------')
+    print('SELECT FROM FOLLOWING OPTIONS:')
+    print('Statement__(S)')
+    print('Withdraw___(W)')
+    print('Lodgement__(L)')
+    print('Change PIN_(P)')
+    print('Quit_______(Q)')
+    print('---------------------------')
+
+    response = input('ENTER YOUR CHOICE: ').lower()
+
+    valid_responses = ['s', 'w', 'l', 'p', 'q']
+
+    if response not in valid_responses:
+        print('RESPONSE NOT VALID')
+        continue
+
+    # Statement
+    elif response == 's':
+
+        print('-----------------------------------')
+        print(users[n].capitalize(),
+              'YOU HAVE', amounts[n], 'EURO ON YOUR ACCOUNT.')
+        print('-----------------------------------')
+
+    # Withdraw money
+    elif response == 'w':
+
+        cash_out = get_amount(
+            'ENTER AMOUNT YOU WOULD LIKE TO WITHDRAW: '
+        )
+
+        if cash_out % 10 != 0:
+            print('AMOUNT MUST BE A MULTIPLE OF 10 EURO')
+
+        elif cash_out > amounts[n]:
+            print('YOU HAVE INSUFFICIENT BALANCE')
+
+        else:
+            amounts[n] -= cash_out
+
+            print('WITHDRAWAL SUCCESSFUL')
+            print('YOUR NEW BALANCE IS:', amounts[n], 'EURO')
+
+    # Deposit money
+    elif response == 'l':
+
+        cash_in = get_amount(
+            'ENTER AMOUNT YOU WANT TO DEPOSIT: '
+        )
+
+        if cash_in % 10 != 0:
+            print('AMOUNT MUST BE A MULTIPLE OF 10 EURO')
+
+        else:
+            amounts[n] += cash_in
+
+            print('DEPOSIT SUCCESSFUL')
+            print('YOUR NEW BALANCE IS:', amounts[n], 'EURO')
+
+    # Change PIN
+    elif response == 'p':
+
+        new_pin = hidden_input('ENTER A NEW PIN: ')
+
+        if (new_pin.isdigit()
+                and len(new_pin) == 4
+                and new_pin != pins[n]):
+
+            new_ppin = hidden_input('CONFIRM NEW PIN: ')
+
+            if new_ppin == new_pin:
+
+                pins[n] = new_pin
+                print('NEW PIN SAVED SUCCESSFULLY')
+
+            else:
+                print('PIN MISMATCH')
+
+        else:
+            print('NEW PIN MUST BE 4 DIGITS')
+            print('AND DIFFERENT FROM PREVIOUS PIN')
+
+    # Quit
+    elif response == 'q':
+
+        print('THANK YOU FOR USING OUR ATM')
+        print('PLEASE VISIT AGAIN!')
+        raise SystemExit
